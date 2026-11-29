@@ -1,8 +1,8 @@
 name: 贵金属全景图自动更新
 on:
   schedule:
-    - cron: '30 22 * * *'      # 每天 06:30 北京时间 = 22:30 UTC
-    - cron: '45 7 * * 1-5'     # 工作日 15:45 北京时间 = 07:45 UTC
+    - cron: '30 23 * * 0-5'    # 周一~周六 07:30 北京时间（= 前一日 23:30 UTC）：美股收盘+财政部/FRED 全落地
+    - cron: '0 8 * * 1-5'      # 工作日 16:00 北京时间（= 08:00 UTC）：A股/期货收盘+1小时结算缓冲
   workflow_dispatch:           # 网页上点 Run workflow 即可手动更新
 permissions:
   contents: write
@@ -42,7 +42,7 @@ jobs:
         run: |
           git config user.name "gold-silver-bot"
           git config user.email "actions@github.com"
-          git add index.html data/dashboard.js
+          git add index.html data/dashboard.js data/snapshots data/reports
           git diff --cached --quiet && exit 0
           git commit -m "数据更新 $(date -u +'%Y-%m-%d %H:%M UTC')"
           git push
